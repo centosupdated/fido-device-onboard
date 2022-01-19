@@ -9,7 +9,7 @@ Version:        0.2.0
 %forgemeta
 
 Name:           fido-device-onboard
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        An implementation of the FIDO Device Onboard Specification written in rust
 
 License:        BSD 3
@@ -17,9 +17,9 @@ URL:            %{forgeurl}
 Source:         %{forgesource}
 %if 0%{?rhel} && !0%{?eln}
 %if "%{?commit}" != ""
-Source1:        %{name}-rs-%{commit}-vendor.tar.gz
+Source1:        %{name}-rs-%{commit}-vendor-patched.tar.gz
 %else
-Source1:        %{name}-rs-%{version}-vendor.tar.gz
+Source1:        %{name}-rs-%{version}-vendor-patched.tar.gz
 %endif
 %endif
 Patch0:         0001-chore-add-ALLOW_NONINTEROPABLE_KDF-for-client-and-on.patch
@@ -167,6 +167,9 @@ Summary: FDO Owner tools implementation
 %{_docdir}/fdo/owner-addresses.yml
 
 %changelog
+* Mon Jan 10 2022 Antonio Murdaca <runcom@linux.com> - 0.2.0-5
+- rebuilt dropping vendored exe(s) files (dll and .a)
+
 * Sat Dec 11 2021 Antonio Murdaca <runcom@linux.com> - 0.2.0-4
 - Restore soname, add golang to BuildRequires
 
