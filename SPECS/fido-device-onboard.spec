@@ -4,25 +4,24 @@
 %global __cargo_is_lib() false
 %global forgeurl https://github.com/fedora-iot/fido-device-onboard-rs
 
-Version:        0.2.0
+Version:        0.3.0
 
 %forgemeta
 
 Name:           fido-device-onboard
-Release:        5%{?dist}
+Release:        4%{?dist}
 Summary:        An implementation of the FIDO Device Onboard Specification written in rust
 
-License:        BSD 3
+License:        BSD
 URL:            %{forgeurl}
 Source:         %{forgesource}
-%if 0%{?rhel} && !0%{?eln}
 %if "%{?commit}" != ""
 Source1:        %{name}-rs-%{commit}-vendor-patched.tar.gz
 %else
 Source1:        %{name}-rs-%{version}-vendor-patched.tar.gz
 %endif
-%endif
-Patch0:         0001-chore-add-ALLOW_NONINTEROPABLE_KDF-for-client-and-on.patch
+
+Patch0:         kdf.patch
 
 ExclusiveArch:  %{rust_arches}
 # RHBZ 1869980
@@ -42,6 +41,7 @@ BuildRequires: golang
 
 %prep
 %forgesetup
+%patch0 -p1
 %if 0%{?rhel} && !0%{?eln}
 %cargo_prep -V 1
 %else
@@ -167,6 +167,18 @@ Summary: FDO Owner tools implementation
 %{_docdir}/fdo/owner-addresses.yml
 
 %changelog
+* Thu Feb 03 2022 Antonio Murdaca <runcom@linux.com> - 0.3.0-4
+- revert and add missing %patch call
+
+* Thu Feb 03 2022 Antonio Murdaca <runcom@linux.com> - 0.3.0-3
+- rebuilt to drop commit conditional or patch doesn't work
+
+* Thu Feb 03 2022 Antonio Murdaca <runcom@linux.com> - 0.3.0-2
+- rebuilt to drop faulty conditional
+
+* Tue Feb 01 2022 Antonio Murdaca <runcom@linux.com> - 0.3.0-1
+- bump to v0.3.0
+
 * Mon Jan 10 2022 Antonio Murdaca <runcom@linux.com> - 0.2.0-5
 - rebuilt dropping vendored exe(s) files (dll and .a)
 
