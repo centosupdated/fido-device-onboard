@@ -4,12 +4,12 @@
 %global __cargo_is_lib() false
 %global forgeurl https://github.com/fedora-iot/fido-device-onboard-rs
 
-Version:        0.3.0
+Version:        0.4.0
 
 %forgemeta
 
 Name:           fido-device-onboard
-Release:        4%{?dist}
+Release:        8%{?dist}
 Summary:        An implementation of the FIDO Device Onboard Specification written in rust
 
 License:        BSD
@@ -21,7 +21,7 @@ Source1:        %{name}-rs-%{commit}-vendor-patched.tar.gz
 Source1:        %{name}-rs-%{version}-vendor-patched.tar.gz
 %endif
 
-Patch0:         kdf.patch
+Patch0:         kdf-debug-profile.patch
 
 ExclusiveArch:  %{rust_arches}
 # RHBZ 1869980
@@ -35,18 +35,19 @@ BuildRequires:  rust-packaging
 BuildRequires: systemd-rpm-macros
 BuildRequires: openssl-devel
 BuildRequires: golang
+BuildRequires: tpm2-tss-devel
 
 %description
 %{summary}.
 
 %prep
 %forgesetup
-%patch0 -p1
 %if 0%{?rhel} && !0%{?eln}
 %cargo_prep -V 1
 %else
 %cargo_prep
 %endif
+%patch0 -p1
 
 %build
 %{__cargo} build --release --features "openssl-kdf/deny_custom,fdo-data-formats/use_noninteroperable_kdf"
@@ -58,6 +59,7 @@ install -D -m 0755 -t %{buildroot}%{_libexecdir}/fdo target/release/fdo-manufact
 install -D -m 0755 -t %{buildroot}%{_libexecdir}/fdo target/release/fdo-owner-onboarding-server
 install -D -m 0755 -t %{buildroot}%{_libexecdir}/fdo target/release/fdo-rendezvous-server
 install -D -m 0755 -t %{buildroot}%{_bindir} target/release/fdo-owner-tool
+install -D -m 0755 -t %{buildroot}%{_bindir} target/release/fdo-admin-tool
 install -D -m 0644 -t %{buildroot}%{_unitdir} examples/systemd/*
 install -D -m 0644 -t %{buildroot}%{_docdir}/fdo examples/config/*
 # 52fdo
@@ -125,7 +127,6 @@ Summary: FDO Manufacturing Server implementation
 %license LICENSE
 %{_libexecdir}/fdo/fdo-manufacturing-server
 %{_docdir}/fdo/manufacturing-server.yml
-%{_docdir}/fdo/rendezvous-info.yml
 %{_unitdir}/fdo-manufacturing-server.service
 
 %post -n fdo-manufacturing-server
@@ -164,9 +165,41 @@ Summary: FDO Owner tools implementation
 %files -n fdo-owner-cli
 %license LICENSE
 %{_bindir}/fdo-owner-tool
-%{_docdir}/fdo/owner-addresses.yml
+
+%package -n fdo-admin-cli
+Summary: FDO admin tools implementation
+%description -n fdo-admin-cli
+%{summary}
+
+%files -n fdo-admin-cli
+%license LICENSE
+%{_bindir}/fdo-admin-tool
 
 %changelog
+* Fri Feb 25 2022 Antonio Murdaca <runcom@linux.com> - 0.4.0-8
+- attempt #1 to fix checksums
+
+* Fri Feb 25 2022 Antonio Murdaca <runcom@linux.com> - 0.4.0-7
+- patch the right vendor/tss-esapi-sys
+
+* Fri Feb 25 2022 Antonio Murdaca <runcom@linux.com> - 0.4.0-6
+- patch Cargo.toml to ignore Cargo.lock for hash checks of tss-esapi-sys
+
+* Fri Feb 25 2022 Antonio Murdaca <runcom@linux.com> - 0.4.0-5
+- patch tss-esapi-sys/build.rs to require 2.3.2
+
+* Thu Feb 24 2022 Antonio Murdaca <runcom@linux.com> - 0.4.0-4
+- rebuilt with tpm2-tss-devel build require
+
+* Thu Feb 24 2022 Antonio Murdaca <runcom@linux.com> - 0.4.0-3
+- rebuilt to use the correct patch for the 0.4.0 source
+
+* Thu Feb 24 2022 Antonio Murdaca <runcom@linux.com> - 0.4.0-2
+- rebuilt to use the correct 0.4.0 source archive
+
+* Thu Feb 24 2022 Antonio Murdaca <runcom@linux.com> - 0.4.0-1
+- upgrade to 0.4.0
+
 * Thu Feb 03 2022 Antonio Murdaca <runcom@linux.com> - 0.3.0-4
 - revert and add missing %patch call
 
