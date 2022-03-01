@@ -4,12 +4,12 @@
 %global __cargo_is_lib() false
 %global forgeurl https://github.com/fedora-iot/fido-device-onboard-rs
 
-Version:        0.2.0
+Version:        0.3.0
 
 %forgemeta
 
 Name:           fido-device-onboard
-Release:        2%{?dist}
+Release:        1%{?dist}
 Summary:        An implementation of the FIDO Device Onboard Specification written in rust
 
 License:        BSD
@@ -20,7 +20,8 @@ Source1:        %{name}-rs-%{commit}-vendor-patched.tar.gz
 %else
 Source1:        %{name}-rs-%{version}-vendor-patched.tar.gz
 %endif
-Patch0:         patch
+
+Patch0:         kdf.patch
 
 ExclusiveArch:  %{rust_arches}
 # RHBZ 1869980
@@ -173,6 +174,9 @@ Summary: FDO Owner tools implementation
 %{_docdir}/fdo/owner-addresses.yml
 
 %changelog
+* Tue Feb 01 2022 Antonio Murdaca <runcom@linux.com> - 0.3.0-1
+- bump to 0.3.0
+
 * Tue Jan 11 2022 Antonio Murdaca <runcom@linux.com> - 0.2.0-2
 - use patched vendor w/o win files and rename license
 
