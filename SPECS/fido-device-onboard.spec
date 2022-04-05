@@ -4,7 +4,7 @@
 %global __cargo_is_lib() false
 %global forgeurl https://github.com/fedora-iot/fido-device-onboard-rs
 
-Version:        0.3.0
+Version:        0.4.0
 
 %forgemeta
 
@@ -21,7 +21,7 @@ Source1:        %{name}-rs-%{commit}-vendor-patched.tar.gz
 Source1:        %{name}-rs-%{version}-vendor-patched.tar.gz
 %endif
 
-Patch0:         kdf.patch
+Patch0:         debug-profile.patch
 
 ExclusiveArch:  %{rust_arches}
 # RHBZ 1869980
@@ -35,6 +35,7 @@ BuildRequires:  rust-packaging
 BuildRequires: systemd-rpm-macros
 BuildRequires: openssl-devel
 BuildRequires: golang
+BuildRequires: tpm2-tss-devel
 
 %description
 %{summary}.
@@ -56,7 +57,7 @@ EOF
 %endif
 
 %build
-%{__cargo} build --release --features openssl-kdf/deny_custom,fdo-data-formats/use_noninteroperable_kdf
+%{__cargo} build --release --features openssl-kdf/deny_custom
 
 %install
 install -D -m 0755 -t %{buildroot}%{_libexecdir}/fdo target/release/fdo-client-linuxapp
@@ -65,6 +66,7 @@ install -D -m 0755 -t %{buildroot}%{_libexecdir}/fdo target/release/fdo-manufact
 install -D -m 0755 -t %{buildroot}%{_libexecdir}/fdo target/release/fdo-owner-onboarding-server
 install -D -m 0755 -t %{buildroot}%{_libexecdir}/fdo target/release/fdo-rendezvous-server
 install -D -m 0755 -t %{buildroot}%{_bindir} target/release/fdo-owner-tool
+install -D -m 0755 -t %{buildroot}%{_bindir} target/release/fdo-admin-tool
 install -D -m 0644 -t %{buildroot}%{_unitdir} examples/systemd/*
 install -D -m 0644 -t %{buildroot}%{_docdir}/fdo examples/config/*
 # 52fdo
@@ -75,6 +77,7 @@ install -D -m 0755 -t %{buildroot}%{dracutlibdir}/modules.d/52fdo dracut/52fdo/m
 
 %package -n fdo-init
 Summary: dracut module for device initialization
+Requires: openssl-devel >= 3.0.1-12
 %description -n fdo-init
 %{summary}
 
@@ -85,6 +88,7 @@ Summary: dracut module for device initialization
 
 %package -n fdo-owner-onboarding-server
 Summary: FDO Owner Onboarding Server implementation
+Requires: openssl-devel >= 3.0.1-12
 %description -n fdo-owner-onboarding-server
 %{summary}
 
@@ -125,6 +129,7 @@ Summary: FDO Rendezvous Server implementation
 
 %package -n fdo-manufacturing-server
 Summary: FDO Manufacturing Server implementation
+Requires: openssl-devel >= 3.0.1-12
 %description -n fdo-manufacturing-server
 %{summary}
 
@@ -132,7 +137,6 @@ Summary: FDO Manufacturing Server implementation
 %license LICENSE
 %{_libexecdir}/fdo/fdo-manufacturing-server
 %{_docdir}/fdo/manufacturing-server.yml
-%{_docdir}/fdo/rendezvous-info.yml
 %{_unitdir}/fdo-manufacturing-server.service
 
 %post -n fdo-manufacturing-server
@@ -146,6 +150,7 @@ Summary: FDO Manufacturing Server implementation
 
 %package -n fdo-client
 Summary: FDO Client implementation
+Requires: openssl-devel >= 3.0.1-12
 %description -n fdo-client
 %{summary}
 
@@ -165,15 +170,27 @@ Summary: FDO Client implementation
 
 %package -n fdo-owner-cli
 Summary: FDO Owner tools implementation
+Requires: openssl-devel >= 3.0.1-12
 %description -n fdo-owner-cli
 %{summary}
 
 %files -n fdo-owner-cli
 %license LICENSE
 %{_bindir}/fdo-owner-tool
-%{_docdir}/fdo/owner-addresses.yml
+
+%package -n fdo-admin-cli
+Summary: FDO admin tools implementation
+%description -n fdo-admin-cli
+%{summary}
+
+%files -n fdo-admin-cli
+%license LICENSE
+%{_bindir}/fdo-admin-tool
 
 %changelog
+* Thu Feb 24 2022 Antonio Murdaca <runcom@linux.com> - 0.4.0-1
+- upgrade to 0.4.0
+
 * Tue Feb 01 2022 Antonio Murdaca <runcom@linux.com> - 0.3.0-1
 - bump to 0.3.0
 

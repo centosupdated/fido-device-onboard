@@ -1,0 +1,10 @@
+diff --color -ru fido-device-onboard-rs-0.4.0-orig/Cargo.toml fido-device-onboard-rs-0.4.0/Cargo.toml
+--- fido-device-onboard-rs-0.4.0-orig/Cargo.toml	2022-02-24 20:44:38.000000000 +0100
++++ fido-device-onboard-rs-0.4.0/Cargo.toml	2022-02-24 21:53:32.785864178 +0100
+@@ -17,3 +17,6 @@
+     "serviceinfo-api-dev-server",
+     "integration-tests",
+ ]
++
++[profile.release]
++debug = true
